@@ -1,0 +1,179 @@
+{
+  "info": {
+    "name": "BTH6 SOA - Sales Workflow",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "authUrl", "value": "http://localhost:5144" },
+    { "key": "productUrl", "value": "http://localhost:5145" },
+    { "key": "orderUrl", "value": "http://localhost:5146" },
+    { "key": "reportUrl", "value": "http://localhost:5147" },
+    { "key": "clientUrl", "value": "http://localhost:5148" },
+    { "key": "token", "value": "" },
+    { "key": "productId", "value": "1" },
+    { "key": "orderId", "value": "1" },
+    { "key": "orderReportId", "value": "1" },
+    { "key": "productReportId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "1. Login (AuthService)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json.token) pm.collectionVariables.set('token', json.token);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"userName\": \"admin\",\n  \"password\": \"123456\"\n}"
+        },
+        "url": "{{authUrl}}/login"
+      }
+    },
+    {
+      "name": "2. Danh sách sản phẩm (ProductService)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{productUrl}}/products"
+      }
+    },
+    {
+      "name": "3. Tạo đơn hàng (OrderService)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json.id) pm.collectionVariables.set('orderId', json.id);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customerName\": \"Nguyen Van A\",\n  \"customerEmail\": \"a@example.com\",\n  \"status\": \"pending\"\n}"
+        },
+        "url": "{{orderUrl}}/orders"
+      }
+    },
+    {
+      "name": "4. Thêm chi tiết đơn hàng (OrderService)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"orderId\": {{orderId}},\n  \"productId\": {{productId}},\n  \"quantity\": 2\n}"
+        },
+        "url": "{{orderUrl}}/order_items"
+      }
+    },
+    {
+      "name": "5. Hoàn thành đơn hàng (OrderService)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"completed\"\n}"
+        },
+        "url": "{{orderUrl}}/orders/{{orderId}}"
+      }
+    },
+    {
+      "name": "6. Tạo báo cáo đơn hàng (ReportService)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json.id) pm.collectionVariables.set('orderReportId', json.id);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"orderId\": {{orderId}},\n  \"costRate\": 0.7\n}"
+        },
+        "url": "{{reportUrl}}/reports/orders"
+      }
+    },
+    {
+      "name": "7. Tạo báo cáo sản phẩm (ReportService)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json.id) pm.collectionVariables.set('productReportId', json.id);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"orderReportId\": {{orderReportId}},\n  \"productId\": {{productId}},\n  \"costRate\": 0.7\n}"
+        },
+        "url": "{{reportUrl}}/reports/products"
+      }
+    },
+    {
+      "name": "8. Thống kê báo cáo đơn hàng",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{reportUrl}}/reports/orders"
+      }
+    },
+    {
+      "name": "9. Thống kê báo cáo sản phẩm",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{reportUrl}}/reports/products"
+      }
+    }
+  ]
+}

@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hệ thống bán hàng SOA</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">Hệ thống bán hàng SOA</div>
+    <div class="auth-bar" id="authBar">
+      <input type="text" id="usernameInput" placeholder="Username" value="admin">
+      <input type="password" id="passwordInput" placeholder="Password" value="123456">
+      <button id="loginBtn" class="btn primary">Đăng nhập</button>
+      <span id="userStatus" class="status-text">Chưa đăng nhập</span>
+      <button id="logoutBtn" class="btn secondary hidden">Đăng xuất</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="alertBox" class="alert hidden"></div>
+
+    <nav class="tabs">
+      <button class="tab active" data-tab="shop">Mua hàng</button>
+      <button class="tab" data-tab="orders">Đơn hàng</button>
+      <button class="tab" data-tab="reports">Thống kê báo cáo</button>
+    </nav>
+
+    <section id="tab-shop" class="tab-panel">
+      <div class="grid-two">
+        <div class="card">
+          <div class="card-header">
+            <h2>Danh sách sản phẩm</h2>
+            <div class="actions">
+              <button id="toggleAddProductBtn" class="btn secondary">+ Thêm sản phẩm</button>
+              <button id="reloadProductsBtn" class="btn secondary">Tải lại</button>
+            </div>
+          </div>
+
+          <form id="addProductForm" class="inline-form hidden">
+            <input type="text" id="prodName" placeholder="Tên sản phẩm" required>
+            <input type="text" id="prodDesc" placeholder="Mô tả">
+            <input type="number" id="prodPrice" placeholder="Giá bán" min="0" step="0.01" required>
+            <input type="number" id="prodQty" placeholder="Số lượng" min="0" required>
+            <button type="submit" class="btn primary">Lưu sản phẩm</button>
+          </form>
+
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Sản phẩm</th>
+                <th>Giá</th>
+                <th>Tồn kho</th>
+                <th>Chọn mua</th>
+              </tr>
+            </thead>
+            <tbody id="productTableBody">
+              <tr><td colspan="5" class="empty">Đăng nhập để tải sản phẩm</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Giỏ hàng & Đặt hàng</h2>
+            <button id="clearCartBtn" class="btn secondary">Xóa giỏ</button>
+          </div>
+
+          <table>
+            <thead>
+              <tr>
+                <th>Sản phẩm</th>
+                <th>SL</th>
+                <th>Thành tiền</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="cartTableBody">
+              <tr><td colspan="4" class="empty">Chưa có sản phẩm trong giỏ</td></tr>
+            </tbody>
+          </table>
+
+          <div class="cart-total">
+            Tổng tiền: <strong id="cartTotal">0</strong>
+          </div>
+
+          <form id="checkoutForm" class="stack-form">
+            <label>
+              Tên khách hàng
+              <input type="text" id="customerName" placeholder="Nguyễn Văn A" required>
+            </label>
+            <label>
+              Email khách hàng
+              <input type="email" id="customerEmail" placeholder="khachhang@example.com" required>
+            </label>
+            <label>
+              Tỷ lệ giá vốn (0 - 1, mặc định 0.7)
+              <input type="number" id="costRate" value="0.7" min="0" max="1" step="0.05">
+            </label>
+            <div class="actions">
+              <button type="submit" data-mode="pending" class="btn primary">Tạo đơn hàng</button>
+              <button type="submit" data-mode="complete" class="btn success">Đặt & Hoàn thành luôn</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-orders" class="tab-panel hidden">
+      <div class="card">
+        <div class="card-header">
+          <h2>Danh sách đơn hàng</h2>
+          <button id="reloadOrdersBtn" class="btn secondary">Tải lại</button>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Khách hàng</th>
+              <th>Email</th>
+              <th>Mặt hàng</th>
+              <th>Tổng tiền</th>
+              <th>Trạng thái</th>
+              <th>Thao tác</th>
+            </tr>
+          </thead>
+          <tbody id="orderTableBody">
+            <tr><td colspan="7" class="empty">Chưa có dữ liệu đơn hàng</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="tab-reports" class="tab-panel hidden">
+      <div class="summary-grid">
+        <div class="summary-card">
+          <span>Số đơn báo cáo</span>
+          <strong id="sumOrderCount">0</strong>
+        </div>
+        <div class="summary-card">
+          <span>Tổng doanh thu</span>
+          <strong id="sumRevenue">0</strong>
+        </div>
+        <div class="summary-card">
+          <span>Tổng chi phí</span>
+          <strong id="sumCost">0</strong>
+        </div>
+        <div class="summary-card">
+          <span>Tổng lợi nhuận</span>
+          <strong id="sumProfit">0</strong>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Báo cáo theo đơn hàng</h2>
+          <button id="reloadReportsBtn" class="btn secondary">Tải lại báo cáo</button>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Mã đơn</th>
+              <th>Khách hàng</th>
+              <th>Trạng thái</th>
+              <th>Doanh thu</th>
+              <th>Chi phí</th>
+              <th>Lợi nhuận</th>
+              <th>Chi tiết</th>
+            </tr>
+          </thead>
+          <tbody id="orderReportTableBody">
+            <tr><td colspan="8" class="empty">Chưa có báo cáo đơn hàng</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Báo cáo theo sản phẩm</h2>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Mã SP</th>
+              <th>Tên sản phẩm</th>
+              <th>Tồn kho</th>
+              <th>Đã bán</th>
+              <th>Doanh thu</th>
+              <th>Chi phí</th>
+              <th>Lợi nhuận</th>
+              <th>Chi tiết</th>
+            </tr>
+          </thead>
+          <tbody id="productReportTableBody">
+            <tr><td colspan="9" class="empty">Chưa có báo cáo sản phẩm</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div id="detailPanel" class="card hidden">
+        <div class="card-header">
+          <h2 id="detailTitle">Chi tiết báo cáo</h2>
+          <button id="closeDetailBtn" class="btn secondary">Đóng</button>
+        </div>
+        <pre id="detailContent" class="code-box"></pre>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
